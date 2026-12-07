@@ -387,7 +387,7 @@
   }
 
   // ---------- effects ----------
-  const HAND = new THREE.Vector3(0, 1.05, -0.9);
+  const HAND = new THREE.Vector3(0, 1.0, -2.6);
   function target(M) { const p = M.g.position; return new THREE.Vector3(p.x, p.y + M.height * 0.55 * M.targetScale, p.z); }
 
   W.fireOrb = function (M, G) {
@@ -489,7 +489,7 @@
         const speed = 24, headD = f.t * speed;
         const right = new THREE.Vector3().crossVectors(f.dir, new THREE.Vector3(0, 1, 0)).normalize();
         const posAt = d => HAND.clone().addScaledVector(f.dir, d).addScaledVector(right, Math.sin(d * 0.5) * 0.7).add(new THREE.Vector3(0, Math.sin(d * 0.8) * 0.4, 0));
-        f.segs.forEach((s, j) => { const d = Math.max(0, headD - j * 0.55); s.position.copy(posAt(d)); s.visible = headD - j * 0.55 > 0; });
+        f.segs.forEach((s, j) => { const d = Math.max(0, headD - j * 0.55); s.position.copy(posAt(d)); s.visible = headD - j * 0.55 > 0.6; s.scale.setScalar(Math.min(1, 0.3 + d * 0.15)); });
         f.head.position.copy(f.segs[0].position);
         const hp = f.head.position;
         particles.emit(hp.x, hp.y, hp.z, rand(-1, 1), rand(-0.5, 1.5), rand(-1, 1), new THREE.Color(0x9fe6ff), 0.3, 0.6, 3);
