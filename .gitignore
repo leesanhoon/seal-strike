@@ -1,0 +1,8 @@
+tools/node_modules/
+tools/*.y4m
+tools/shots/
+tools/check.jpg
+tools/strip.jpg
+tools/boxes.txt
+tools/*.txt
+tools/package-lock.json

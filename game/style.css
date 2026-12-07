@@ -1,0 +1,133 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0612;color:#f4eefc;font-family:'Be Vietnam Pro',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#cam,#nocamBg,#gl,#hands,#flash,#shieldFx,#dmgLayer{position:fixed;inset:0;width:100%;height:100%}
+#cam{object-fit:cover;transform:scaleX(-1);filter:saturate(.85) brightness(.82) contrast(1.05)}
+#nocamBg{display:none;background:radial-gradient(ellipse at 50% 70%,#3b2350 0%,#1a0f24 45%,#07040b 100%)}
+#nocamBg:after{content:"";position:absolute;inset:55% 0 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 120px),linear-gradient(#2a1838,#120a19);transform:perspective(500px) rotateX(55deg);transform-origin:top}
+body.nocam #nocamBg{display:block}
+body.nocam #cam{display:none}
+#gl{z-index:1}
+#hands{z-index:2;pointer-events:none}
+#flash{z-index:3;pointer-events:none;opacity:0;transition:opacity .35s}
+#shieldFx{z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 120px 30px rgba(255,226,122,.55);border:3px solid rgba(255,226,122,.5)}
+#shieldFx.on{opacity:1;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 160px 50px rgba(255,226,122,.35)}}
+#dmgLayer{z-index:4;pointer-events:none;overflow:hidden}
+.dmg{position:absolute;font-weight:600;font-size:22px;color:#fff;text-shadow:0 2px 6px #000,0 0 10px rgba(255,120,60,.8);animation:rise .9s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes rise{to{transform:translate(-50%,-160%);opacity:0}}
+.hurtVig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,0,30,.6));opacity:0;transition:opacity .4s}
+
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.hidden{display:none!important}
+.topLeft{position:absolute;left:18px;top:16px;width:min(320px,38vw)}
+.bar{position:relative;height:24px;border-radius:12px;background:rgba(10,4,18,.7);border:1px solid rgba(255,255,255,.18);overflow:hidden;margin-bottom:8px}
+.bar i{position:absolute;inset:0;width:100%;transition:width .25s}
+.bar.hp i{background:linear-gradient(90deg,#ff2d55,#ff7a59)}
+.bar.ck i{background:linear-gradient(90deg,#2f7bff,#7df9ff);width:0}
+.bar.ck.full i{background:linear-gradient(90deg,#ff2d55,#ffb347,#ff2d55);background-size:200% 100%;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:200% 0}}
+.bar span{position:relative;font-size:12px;letter-spacing:.12em;padding-left:12px;line-height:24px;font-weight:600;text-shadow:0 1px 3px #000}
+.topMid{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;width:min(560px,60vw)}
+#waveTxt{font-family:'Playfair Display',serif;font-weight:700;font-size:26px;letter-spacing:.08em;text-shadow:0 2px 10px #000}
+#leftTxt{font-size:13px;opacity:.85;text-shadow:0 1px 4px #000}
+#bossBar{margin-top:6px}
+#bossBar .bn{font-size:13px;letter-spacing:.2em;color:#ffb3c1;text-shadow:0 1px 4px #000}
+#bossBar .bb{height:14px;border-radius:7px;background:rgba(10,4,18,.75);border:1px solid rgba(255,45,85,.5);overflow:hidden;margin-top:4px}
+#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8a0020,#ff2d55);transition:width .25s}
+.topRight{position:absolute;right:18px;top:14px;text-align:right}
+#scoreTxt{font-family:'Playfair Display',serif;font-weight:700;font-size:34px;text-shadow:0 2px 10px #000}
+#comboTxt{font-weight:600;color:#ffd36b;font-size:16px;min-height:22px;text-shadow:0 1px 6px #000}
+.chip{pointer-events:auto;margin-top:6px;background:#1b1026;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 12px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+
+#jutsuList{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;width:250px}
+.ju{background:rgba(12,6,20,.72);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--c);border-radius:10px;padding:7px 10px;transition:transform .15s,background .15s}
+.ju .n{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.ju .n small{font-weight:400;opacity:.7;font-size:11px}
+.ju .s{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.ju .s span{font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.ju .s span.ok{background:var(--c);color:#120818;border-color:transparent;font-weight:600}
+.ju.hot{background:rgba(40,18,56,.9);transform:translateX(-6px)}
+.ju.lock{opacity:.5}
+.ju .cd{font-size:11px;color:#ffd36b}
+
+.bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(900px,92vw)}
+#detect{display:flex;align-items:center;gap:8px;background:rgba(12,6,20,.75);border:1px solid rgba(255,255,255,.15);padding:6px 14px;border-radius:999px;font-size:14px}
+#detect .dot{width:10px;height:10px;border-radius:50%;background:#777}
+#detect.on .dot{background:#3dff8a;box-shadow:0 0 10px #3dff8a}
+#detect.weak .dot{background:#ffd36b}
+#sealRow{display:flex;gap:10px;min-height:86px;align-items:flex-end}
+.seal{width:72px;text-align:center;animation:pop .25s ease-out}
+.seal .k{width:72px;height:72px;border-radius:14px;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 50% 35%,#3a1d55,#170b22);border:2px solid #b98cff;box-shadow:0 0 18px rgba(185,140,255,.6);font-family:serif}
+.seal .k img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.seal .k{overflow:hidden}
+.seal .l{font-size:12px;margin-top:3px;font-weight:600;text-shadow:0 1px 3px #000}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.timer{width:260px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:#b98cff}
+#castName{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-family:'Playfair Display',serif;font-weight:700;font-size:64px;letter-spacing:.12em;opacity:0;text-shadow:0 0 30px var(--c,#ff6a1a),0 4px 14px #000;white-space:nowrap}
+#castName.show{animation:cast 1.3s ease-out}
+@keyframes cast{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+#banner{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:'Playfair Display',serif;font-weight:700;font-size:56px;letter-spacing:.1em;opacity:0;text-align:center;text-shadow:0 4px 20px #000;white-space:nowrap}
+#banner small{display:block;font-family:'Be Vietnam Pro',sans-serif;font-size:18px;font-weight:400;letter-spacing:.05em;margin-top:4px}
+#banner.show{animation:ban 2.4s ease-out}
+@keyframes ban{0%{opacity:0;letter-spacing:.5em}20%{opacity:1;letter-spacing:.1em}80%{opacity:1}100%{opacity:0}}
+
+.screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(60,20,90,.75),rgba(6,2,10,.92));padding:20px;overflow:auto}
+.panel{max-width:620px;width:100%;text-align:center;padding:34px 34px 26px;background:rgba(18,9,28,.78);border:1px solid rgba(185,140,255,.3);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 60px rgba(155,48,255,.15)}
+.panel.wide{max-width:1180px}
+.kicker{letter-spacing:.4em;font-size:12px;color:#c9a8ff;font-weight:600}
+h1{font-family:'Playfair Display',serif;font-weight:700;font-size:72px;letter-spacing:.14em;line-height:1.05;margin:8px 0 2px;background:linear-gradient(180deg,#fff 0%,#ffd36b 55%,#ff6a1a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,106,26,.35))}
+h2{font-family:'Playfair Display',serif;font-weight:700;font-size:28px;margin:6px 0 10px;letter-spacing:.06em}
+.sub{font-size:20px;letter-spacing:.3em;color:#ffd36b;margin-bottom:16px}
+.lead{font-size:16px;line-height:1.6;opacity:.92;margin-bottom:16px}
+.howto{display:grid;gap:8px;text-align:left;margin:8px 0 18px}
+.howto div{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;background:rgba(255,255,255,.04);padding:9px 12px;border-radius:10px}
+.howto b{flex:none;width:24px;height:24px;border-radius:50%;background:#9b30ff;display:grid;place-items:center;font-size:13px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+button{font:600 15px 'Be Vietnam Pro',sans-serif;color:#fff;background:#2a1838;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 20px;cursor:pointer}
+button.big{background:linear-gradient(180deg,#ff7a2a,#d1361a);border-color:#ffb27a;font-size:17px;padding:14px 34px;box-shadow:0 6px 24px rgba(255,106,26,.4)}
+button:hover{filter:brightness(1.1)}
+.privacy{font-size:13px;opacity:.75;margin-top:16px}
+.credit{font-size:11px;opacity:.5;margin-top:6px}
+.note{font-size:13px;opacity:.75;margin-bottom:12px;line-height:1.5}
+#sealGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:18px}
+.sg{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:6px}
+.sg img{width:100%;aspect-ratio:1;border-radius:8px;display:block;object-fit:cover}
+.sg div{font-size:13px;font-weight:600;margin-top:4px}
+.sg small{display:block;font-size:11px;opacity:.6;font-weight:400}
+#jutsuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+#jutsuGrid .ju{background:rgba(255,255,255,.04)}
+#jutsuGrid .d{font-size:12px;opacity:.7;margin-top:3px}
+.spinner{width:56px;height:56px;margin:4px auto 16px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:#ff7a2a;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadTxt{font-size:18px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.stats div{background:rgba(255,255,255,.05);border-radius:12px;padding:12px}
+.stats b{display:block;font-family:'Playfair Display',serif;font-size:30px}
+.stats span{font-size:12px;opacity:.7;letter-spacing:.1em}
+
+@media (max-width:900px),(max-height:560px){
+  h1{font-size:44px}.sub{font-size:15px}
+  .panel{padding:22px 18px}
+  .topLeft{left:10px;top:8px;width:34vw}
+  .bar{height:18px;margin-bottom:5px}.bar span{line-height:18px;font-size:10px}
+  #waveTxt{font-size:18px}#leftTxt{font-size:11px}#scoreTxt{font-size:22px}#comboTxt{font-size:12px;min-height:16px}
+  .chip{padding:4px 9px;font-size:11px;margin-top:2px}
+  #jutsuList{left:10px;right:auto;top:62px;transform:none;width:178px;gap:4px}
+  .ju{padding:3px 7px;border-radius:8px;border-left-width:3px}.ju .n{font-size:11px}.ju .n small{font-size:9px}
+  .ju .s{margin-top:2px;gap:3px}.ju .s span{font-size:9px;padding:0 4px;border-radius:4px}
+  .ju.hot{transform:translateX(4px)}
+  .bottom{bottom:8px;gap:5px}
+  #detect{font-size:11px;padding:4px 10px}
+  .seal,.seal .k{width:48px}.seal .k{height:48px}#sealRow{min-height:62px;gap:6px}.seal .l{font-size:10px}
+  #castName{font-size:36px}#banner{font-size:30px}#banner small{font-size:13px}
+  #sealGrid{grid-template-columns:repeat(4,1fr)}#jutsuGrid{grid-template-columns:1fr}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .topLeft{width:46vw}
+  .topMid{top:56px;width:90vw}
+  #jutsuList{left:50%;top:auto;bottom:118px;transform:translateX(-50%);width:94vw;display:grid;grid-template-columns:repeat(3,1fr)}
+  .ju.hot{transform:none}
+  #detect{max-width:94vw;text-align:center}
+  #castName{top:28%}#banner{top:30%;white-space:normal;width:92vw}
+}

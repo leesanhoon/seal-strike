@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0612">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%23ff6a1a%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2224%22 fill=%22%23fff1b0%22/%3E%3C/svg%3E">
+<title>Seal Strike — Kết Ấn Diệt Quỷ</title>
+<meta name="description" content="Game AR trên trình duyệt: kết ấn tay thật trước camera để tung thuật đánh quái 3D.">
+<script>if(location.protocol==='http:'&&location.hostname==='seal-strike.tanninh.id.vn')location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
+<link rel="preload" href="vendor/fonts/BeVietnamPro-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=__V__">
+<link rel="stylesheet" href="style.css?v=__V__">
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<div id="nocamBg"></div>
+<canvas id="gl"></canvas>
+<canvas id="hands"></canvas>
+<div id="flash"></div>
+<div id="shieldFx"></div>
+<div id="dmgLayer"></div>
+
+<div id="hud" class="hidden">
+  <div class="topLeft">
+    <div class="bar hp"><i id="hpFill"></i><span>MÁU <b id="hpTxt">100</b></span></div>
+    <div class="bar ck"><i id="ckFill"></i><span>CHAKRA <b id="ckTxt">0</b></span></div>
+  </div>
+  <div class="topMid">
+    <div id="waveTxt">Đợt 1</div>
+    <div id="leftTxt"></div>
+    <div id="bossBar" class="hidden"><div class="bn">Đại Quỷ Vương</div><div class="bb"><i id="bossFill"></i></div></div>
+  </div>
+  <div class="topRight">
+    <div id="scoreTxt">0</div>
+    <div id="comboTxt"></div>
+    <button id="muteBtn" class="chip" title="Tắt/bật tiếng (M)">Âm thanh: bật</button>
+  </div>
+  <div id="jutsuList"></div>
+  <div class="bottom">
+    <div id="detect"><span class="dot"></span><span id="detTxt">Đang chờ camera…</span></div>
+    <div id="sealRow"></div>
+    <div class="timer"><i id="sealTimer"></i></div>
+  </div>
+  <div id="castName"></div>
+  <div id="banner"></div>
+</div>
+
+<div id="title" class="screen">
+  <div class="panel">
+    <div class="kicker">AR · CAMERA · 3D</div>
+    <h1>SEAL STRIKE</h1>
+    <div class="sub">Kết Ấn Diệt Quỷ</div>
+    <p class="lead">Quái bước ra từ cổng tím ngay trong phòng bạn. Kết ấn tay thật trước camera, đúng chuỗi ấn là thuật bay ra.</p>
+    <div class="howto">
+      <div><b>1</b>Đứng cách máy khoảng 1 mét, để hai tay nằm giữa khung hình, chỗ đủ sáng.</div>
+      <div><b>2</b>Kết từng ấn, giữ mỗi ấn khoảng nửa giây đến khi ấn hiện ở dưới màn hình.</div>
+      <div><b>3</b>Đủ chuỗi ấn của một thuật thì thuật tự bay vào quái gần nhất.</div>
+    </div>
+    <div class="btns">
+      <button id="startBtn" class="big">Bắt đầu</button>
+      <button id="guideBtn">Bảng ấn & thuật</button>
+    </div>
+    <p class="privacy">Hình camera chỉ được xử lý ngay trên máy bạn, không gửi lên mạng.</p>
+    <p class="credit">Mô hình nhận ấn tay: Kazuhito00/NARUTO-HandSignDetection (MIT). Game làm lại hoàn toàn, không dùng hình hay tên nhân vật trong phim.</p>
+  </div>
+</div>
+
+<div id="guide" class="screen hidden">
+  <div class="panel wide">
+    <h2>Bảng ấn</h2>
+    <p class="note">Ảnh đã lật như soi gương, giống hình bạn thấy trên màn hình.</p>
+    <div id="sealGrid"></div>
+    <h2>Thuật</h2>
+    <div id="jutsuGrid"></div>
+    <div class="btns"><button id="guideBack" class="big">Đã hiểu</button></div>
+  </div>
+</div>
+
+<div id="loading" class="screen hidden">
+  <div class="panel">
+    <div class="spinner"></div>
+    <div id="loadTxt">Đang mở camera…</div>
+    <div class="note" id="loadNote"></div>
+  </div>
+</div>
+
+<div id="camErr" class="screen hidden">
+  <div class="panel">
+    <h2>Không mở được camera</h2>
+    <p id="camErrTxt" class="lead"></p>
+    <p class="note">Cách mở lại: bấm biểu tượng ổ khoá cạnh địa chỉ trang, cho phép <b>Camera</b>, rồi tải lại trang. Trên iPhone, hãy mở trang bằng Safari.</p>
+    <div class="btns"><button id="retryBtn" class="big">Thử lại</button><button id="kbBtn">Chơi bằng bàn phím</button></div>
+  </div>
+</div>
+
+<div id="end" class="screen hidden">
+  <div class="panel">
+    <div class="kicker" id="endKicker">KẾT THÚC</div>
+    <h1 id="endTitle">Chiến thắng</h1>
+    <div class="stats" id="endStats"></div>
+    <div class="btns"><button id="againBtn" class="big">Chơi lại</button><button id="endGuide">Bảng ấn</button></div>
+  </div>
+</div>
+
+<script>window.BUILD='__V__';</script>
+<script src="vendor/three.js?v=__V__"></script>
+<script src="config.js?v=__V__"></script>
+<script src="data.js?v=__V__"></script>
+<script src="audio.js?v=__V__"></script>
+<script src="vision.js?v=__V__"></script>
+<script src="world.js?v=__V__"></script>
+<script src="game.js?v=__V__"></script>
+</body>
+</html>

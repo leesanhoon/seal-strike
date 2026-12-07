@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><body>
+<script>
+const SIZE=416;
+const w=new Worker('../game/detector-worker.js');
+window.out=[];window.done=false;
+function letterbox(img){const c=new OffscreenCanvas(SIZE,SIZE),x=c.getContext('2d');x.fillStyle='rgb(114,114,114)';x.fillRect(0,0,SIZE,SIZE);const r=Math.min(SIZE/img.width,SIZE/img.height);x.drawImage(img,0,0,img.width*r,img.height*r);return x.getImageData(0,0,SIZE,SIZE).data;}
+w.onmessage=async e=>{const m=e.data;
+ if(m.type==='error'){out.push('ERR '+m.message);done=true;return;}
+ if(m.type==='ready'){out.push('ready '+JSON.stringify(m));for(let i=0;i<=13;i++){const b=await (await fetch('samples/r'+i+'.jpg')).blob();const im=await createImageBitmap(b);await new Promise(res=>{w.onmessage=ev=>{const r=ev.data;out.push(i+' '+(r.message||'')+' ms='+(r.ms|0)+' shape='+r.shape+' '+JSON.stringify((r.dets||[]).slice(0,2).map(d=>[d.cls,+d.score.toFixed(2),d.box.map(v=>Math.round(v/0.34667))])));res();};const d=letterbox(im);w.postMessage({type:'frame',id:i,data:d},[d.buffer]);});}done=true;}};
+w.postMessage({type:'init',base:new URL('../game/',location.href).href});
+</script>
