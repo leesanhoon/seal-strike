@@ -39,15 +39,34 @@ body.nocam #cam{display:none}
 #comboTxt{font-weight:600;color:#ffd36b;font-size:16px;min-height:22px;text-shadow:0 1px 6px #000}
 .chip{pointer-events:auto;margin-top:6px;background:#1b1026;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 12px 'Be Vietnam Pro',sans-serif;cursor:pointer}
 
-#jutsuList{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;width:250px}
+#jutsuList{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;width:262px}
 .ju{background:rgba(12,6,20,.72);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--c);border-radius:10px;padding:7px 10px;transition:transform .15s,background .15s}
 .ju .n{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:6px}
 .ju .n small{font-weight:400;opacity:.7;font-size:11px}
 .ju .s{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
-.ju .s span{font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.ju .s span{font-size:11px;padding:3px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:2px;width:52px}
+.ju .s span img{width:44px;height:44px;border-radius:6px;object-fit:cover;display:block}
+.ju .s span em{font-style:normal;font-size:11px;line-height:1.1}
 .ju .s span.ok{background:var(--c);color:#120818;border-color:transparent;font-weight:600}
 .ju.hot{background:rgba(40,18,56,.9);transform:translateX(-6px)}
 .ju.lock{opacity:.5}
+#jutsuList .ju{pointer-events:auto;cursor:pointer}
+.ju.pinned{outline:2px solid var(--c);background:rgba(40,18,56,.92)}
+.ju .s span.ok img{opacity:.55}
+#guidePanel{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:clamp(220px,17vw,330px);background:rgba(12,6,20,.72);border:1px solid rgba(255,255,255,.14);border-top:4px solid var(--c);border-radius:16px;padding:12px 14px 10px;backdrop-filter:blur(4px)}
+.gpHead{display:flex;flex-direction:column;margin-bottom:8px}
+#gpName{font-family:'Playfair Display',serif;font-weight:700;font-size:28px;color:var(--c);text-shadow:0 2px 8px #000}
+#gpHint{font-size:12px;opacity:.8;letter-spacing:.06em}
+#gpSeq{display:flex;flex-direction:column;gap:8px}
+.gs{position:relative;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.12);transition:transform .2s,opacity .2s}
+.gs img{display:block;width:100%;height:min(220px,calc((100vh - 330px) / var(--n,3)));object-fit:cover}
+.gs b{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);display:grid;place-items:center;font-size:14px}
+.gs span{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 6px;font-weight:600;font-size:22px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.gs i{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:600;background:var(--c);color:#120818;padding:3px 8px;border-radius:999px}
+.gs.done{opacity:.4}.gs.done b{background:#2fbf6a}
+.gs.next{border-color:var(--c);box-shadow:0 0 22px var(--c);animation:gsP 1.1s ease-in-out infinite}
+@keyframes gsP{50%{box-shadow:0 0 6px var(--c)}}
+.gpFoot{font-size:11px;opacity:.55;margin-top:8px;text-align:center}
 .ju .cd{font-size:11px;color:#ffd36b}
 
 .bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(900px,92vw)}
@@ -117,6 +136,11 @@ button:hover{filter:brightness(1.1)}
   .ju{padding:3px 7px;border-radius:8px;border-left-width:3px}.ju .n{font-size:11px}.ju .n small{font-size:9px}
   .ju .s{margin-top:2px;gap:3px}.ju .s span{font-size:9px;padding:0 4px;border-radius:4px}
   .ju.hot{transform:translateX(4px)}
+  .ju .s span{width:auto;padding:0 4px;border-radius:4px;font-size:9px}.ju .s span img{display:none}.ju .s span em{font-size:9px}
+  #guidePanel{left:auto;right:10px;top:84px;transform:none;width:auto;padding:6px 8px;border-radius:12px;border-top-width:3px}
+  #gpName{font-size:15px}#gpHint{font-size:9px}.gpHead{margin-bottom:4px}.gpFoot{display:none}
+  #gpSeq{flex-direction:row;gap:5px}.gs{width:min(16vh,64px)}.gs img{height:min(16vh,64px)}
+  .gs b{width:16px;height:16px;font-size:9px;left:3px;top:3px}.gs span{font-size:10px;padding:8px 3px 2px;text-align:center}.gs i{display:none}
   .bottom{bottom:8px;gap:5px}
   #detect{font-size:11px;padding:4px 10px}
   .seal,.seal .k{width:48px}.seal .k{height:48px}#sealRow{min-height:62px;gap:6px}.seal .l{font-size:10px}
@@ -128,6 +152,8 @@ button:hover{filter:brightness(1.1)}
   .topMid{top:56px;width:90vw}
   #jutsuList{left:50%;top:auto;bottom:118px;transform:translateX(-50%);width:94vw;display:grid;grid-template-columns:repeat(3,1fr)}
   .ju.hot{transform:none}
+  #guidePanel{right:auto;left:50%;transform:translateX(-50%);top:104px}
+  .gs{width:72px}.gs img{height:72px}
   #detect{max-width:94vw;text-align:center}
-  #castName{top:28%}#banner{top:30%;white-space:normal;width:92vw}
+  #castName{top:44%}#banner{top:46%;white-space:normal;width:92vw}
 }

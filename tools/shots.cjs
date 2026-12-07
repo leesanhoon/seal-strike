@@ -30,6 +30,16 @@ const { chromium } = require('playwright-core');
   await p.evaluate(() => { game.chakra = 100; game.cast('ult'); for (let i = 0; i < 95; i++) World.update(1 / 60, game); document.getElementById('flash').style.opacity = 0; document.getElementById('castName').classList.remove('show'); });
   await p.screenshot({ path: dir + '/ult.png' });
   await p.close();
+  // 2b. desktop play with seal progress
+  p = await page({ viewport: { width: 1920, height: 1080 } });
+  await p.keyboard.press('Enter');
+  await p.evaluate(() => { window.GAME_PAUSE = true; game.step(60 * 8); [4, 1].forEach(s => game.seal(s)); game.step(20); });
+  await p.waitForTimeout(600);
+  await p.screenshot({ path: dir + '/desk-play.png' });
+  await p.evaluate(() => { game.seal(5); game.step(5); });
+  await p.click('#ju-wind'); await p.waitForTimeout(400);
+  await p.screenshot({ path: dir + '/desk-pin.png' });
+  await p.close();
   // 3. guide
   p = await page({ viewport: { width: 1920, height: 1080 } });
   await p.click('#guideBtn'); await p.waitForTimeout(600);

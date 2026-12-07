@@ -16,7 +16,7 @@
     const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
     $('sealGrid').innerHTML = order.map(i => `<div class="sg"><img src="img/seals/s${i}.jpg" alt="Ấn ${SEALS[i].vi}" loading="lazy"><div>${SEALS[i].vi}<small>${DEBUG ? ' · phím ' + SEALS[i].key.replace('Key', '').replace('BracketLeft', '[').replace('BracketRight', ']') : ''}</small></div></div>`).join('');
     $('jutsuGrid').innerHTML = JUTSU.map(j => `<div class="ju" style="--c:${j.color}"><div class="n">${j.name}</div><div class="s">${j.seq.map(s => `<span>${SEALS[s].vi}</span>`).join('')}</div><div class="d">${j.desc}</div></div>`).join('');
-    $('jutsuList').innerHTML = JUTSU.map(j => `<div class="ju" id="ju-${j.id}" style="--c:${j.color}"><div class="n">${j.name}<small class="cd" id="cd-${j.id}"></small></div><div class="s">${j.seq.map((s, k) => `<span id="ju-${j.id}-${k}">${SEALS[s].vi}</span>`).join('')}</div></div>`).join('');
+    $('jutsuList').innerHTML = JUTSU.map(j => `<div class="ju" id="ju-${j.id}" style="--c:${j.color}"><div class="n">${j.name}<small class="cd" id="cd-${j.id}"></small></div><div class="s">${j.seq.map((s, k) => `<span id="ju-${j.id}-${k}"><img src="img/seals/s${s}.jpg" alt=""><em>${SEALS[s].vi}</em></span>`).join('')}</div></div>`).join('');
   }
 
   function show(id) { ['title', 'guide', 'loading', 'camErr', 'end'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
@@ -50,6 +50,7 @@
   function newRun() {
     World.clearAll(); Vision.clear();
     Object.assign(G, { scene: 'play', hp: tune.playerHP, chakra: 0, score: 0, combo: 0, comboT: 0, best: 0, wave: -1, waveT: 1.2, queue: [], spawnT: 0, kills: 0, casts: 0, castsBy: {}, shieldT: 0, cd: {}, time: 0, hurtLog: [] });
+    G.pinned = null; guideKey = '';
     show(null); $('hud').classList.remove('hidden'); $('bossBar').classList.add('hidden');
     renderSeals(); updateHud();
   }
@@ -126,7 +127,32 @@
     else World.cast(j, G);
   }
 
+  // ---------- big seal guide ----------
+  G.pinned = null;
+  function guideTarget() {
+    if (G.pinned) return { j: G.pinned, k: progressOf(G.pinned), why: 'pin' };
+    let best = null, bk = 0;
+    JUTSU.forEach(j => { const k = progressOf(j); if (k > bk && k < j.seq.length) { bk = k; best = j; } });
+    if (best) return { j: best, k: bk, why: 'prog' };
+    const ult = JUTSU.find(j => j.ult), sh = JUTSU.find(j => j.id === 'shield');
+    if (G.chakra >= tune.chakraMax) return { j: ult, k: 0, why: 'ult' };
+    if (G.hp < tune.playerHP * 0.45 && !(G.cd.shield > 0)) return { j: sh, k: 0, why: 'low' };
+    return { j: JUTSU[0], k: 0, why: 'rec' };
+  }
+  let guideKey = '';
+  function renderGuide() {
+    const t = guideTarget(), key = t.j.id + ':' + t.k + ':' + t.why;
+    if (key === guideKey) return; guideKey = key;
+    const gp = $('guidePanel'); gp.style.setProperty('--c', t.j.color); gp.style.setProperty('--n', t.j.seq.length);
+    $('gpName').textContent = t.j.name;
+    $('gpHint').textContent = { pin: 'Đã chọn', prog: 'Đang kết', ult: 'Đủ chakra, tung tuyệt kỹ!', low: 'Máu thấp, dựng khiên', rec: 'Gợi ý' }[t.why];
+    $('gpSeq').innerHTML = t.j.seq.map((s, i) => `<div class="gs ${i < t.k ? 'done' : (i === t.k ? 'next' : '')}"><img src="img/seals/s${s}.jpg" alt=""><b>${i + 1}</b><span>${SEALS[s].vi}</span>${i === t.k ? '<i>Kết ấn này</i>' : ''}</div>`).join('');
+    JUTSU.forEach(j => $('ju-' + j.id).classList.toggle('pinned', G.pinned === j));
+  }
+  G.pin = function (id) { const j = JUTSU.find(x => x.id === id); G.pinned = G.pinned === j ? null : j; guideKey = ''; renderGuide(); };
+
   function renderSeals() {
+    guideKey = ''; renderGuide();
     const h = Vision.history;
     $('sealRow').innerHTML = h.map(c => `<div class="seal"><div class="k"><img src="img/seals/s${c}.jpg" alt=""></div><div class="l">${SEALS[c].vi}</div></div>`).join('');
     JUTSU.forEach(j => {
@@ -188,6 +214,7 @@
 
   // ---------- HUD ----------
   function updateHud() {
+    renderGuide();
     $('hpFill').style.width = (100 * G.hp / tune.playerHP) + '%'; $('hpTxt').textContent = Math.ceil(G.hp);
     $('ckFill').style.width = (100 * G.chakra / tune.chakraMax) + '%'; $('ckTxt').textContent = Math.floor(G.chakra);
     document.querySelector('.bar.ck').classList.toggle('full', G.chakra >= tune.chakraMax);
@@ -273,6 +300,7 @@
   addEventListener('resize', () => World.resize());
 
   buildGuide();
+  JUTSU.forEach(j => { $('ju-' + j.id).onclick = () => G.pin(j.id); });
   World.init($('gl'));
   World.loadModels();
   if (Q.get('scene') === 'play') start(Q.has('nocam') ? 'keys' : 'cam');
