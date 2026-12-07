@@ -13,4 +13,6 @@ Kiểm thử (cần `cd tools && npm i --ignore-scripts onnxruntime-web@1.22.0 p
 - `node playtest.cjs bot|lazy|boss shots`: chạy thử cân bằng.
 - `node shots.cjs shots`: chụp màn hình PC + điện thoại.
 
+Quái 3D: Quaternius "Ultimate Monsters" (CC0, poly.pizza) — Demon, Ghost Skull, Orc, Dragon Evolved.
+
 Phụ thuộc đi kèm: three.js r186 (MIT), onnxruntime-web 1.22.0 (MIT), font Be Vietnam Pro + Playfair Display (OFL-1.1).

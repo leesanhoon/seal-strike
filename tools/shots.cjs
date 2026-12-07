@@ -27,7 +27,7 @@ const { chromium } = require('playwright-core');
   // 2. water dragon + thunder mid-flight
   await p.evaluate(() => { game.cast('water'); for (let i = 0; i < 26; i++) World.update(1 / 60, game); game.cast('thunder'); for (let i = 0; i < 4; i++) World.update(1 / 60, game); });
   await p.screenshot({ path: dir + '/spells.png' });
-  await p.evaluate(() => { game.chakra = 100; game.cast('ult'); for (let i = 0; i < 70; i++) World.update(1 / 60, game); });
+  await p.evaluate(() => { game.chakra = 100; game.cast('ult'); for (let i = 0; i < 95; i++) World.update(1 / 60, game); document.getElementById('flash').style.opacity = 0; document.getElementById('castName').classList.remove('show'); });
   await p.screenshot({ path: dir + '/ult.png' });
   await p.close();
   // 3. guide

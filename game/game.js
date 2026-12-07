@@ -39,6 +39,10 @@
       try { await Vision.loadModel(); }
       catch (e) { $('camErrTxt').textContent = 'Không tải được bộ nhận ấn tay: ' + e.message; show('camErr'); return; }
     }
+    if (!Object.keys(World.MODELS).length) {
+      show('loading'); $('loadTxt').textContent = 'Đang tải quái 3D…'; $('loadNote').textContent = '';
+      await World.loadModels();
+    }
     document.body.classList.toggle('nocam', mode !== 'cam');
     newRun();
   }
@@ -270,6 +274,7 @@
 
   buildGuide();
   World.init($('gl'));
+  World.loadModels();
   if (Q.get('scene') === 'play') start(Q.has('nocam') ? 'keys' : 'cam');
   requestAnimationFrame(frame);
   // preload the model while the player reads the title screen
